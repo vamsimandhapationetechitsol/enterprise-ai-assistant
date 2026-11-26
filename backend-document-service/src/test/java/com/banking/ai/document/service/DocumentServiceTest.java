@@ -209,6 +209,14 @@ class DocumentServiceTest {
     }
 
     @Test
+    void summarizesArchivedDocumentsByNormalizedDocumentType() {
+        DocumentMetadata first = new DocumentMetadata(); first.setId(1L); first.setTitle("Archived Risk Policy"); first.setDocumentType("pdf"); first.setCategory("risk"); first.setOwnerEmail("manager@bankingai.local"); first.setStatus(DocumentMetadata.Status.ARCHIVED);
+        DocumentMetadata second = new DocumentMetadata(); second.setId(2L); second.setTitle("Archived Credit Policy"); second.setDocumentType(" PDF "); second.setCategory("risk"); second.setOwnerEmail("manager@bankingai.local"); second.setStatus(DocumentMetadata.Status.ARCHIVED);
+        when(documentRepository.findByStatus(DocumentMetadata.Status.ARCHIVED)).thenReturn(List.of(first, second));
+        assertThat(new DocumentServiceImpl(documentRepository).getArchivedTypeSummary()).singleElement().extracting("documentType", "documentCount").containsExactly("PDF", 2L);
+    }
+
+    @Test
     void summarizesActiveDocumentsByNormalizedDocumentType() {
         DocumentMetadata first = new DocumentMetadata();
         first.setId(1L); first.setTitle("Risk Policy"); first.setDocumentType("pdf");

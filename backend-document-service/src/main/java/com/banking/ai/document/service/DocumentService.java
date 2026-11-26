@@ -31,6 +31,8 @@ public interface DocumentService {
 
     List<DocumentTypeSummary> getActiveTypeSummary();
 
+    List<DocumentTypeSummary> getArchivedTypeSummary();
+
     List<DocumentResponse> getRecentlyUpdatedDocuments(int limit);
 
     List<DocumentResponse> getRecentlyArchivedDocuments(int limit);

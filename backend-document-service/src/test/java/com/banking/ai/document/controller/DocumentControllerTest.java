@@ -153,6 +153,14 @@ class DocumentControllerTest {
     }
 
     @Test
+    void archivedTypeSummaryReturnsTypeCounts() throws Exception {
+        when(documentService.getArchivedTypeSummary()).thenReturn(List.of(new DocumentTypeSummary("PDF", 2L)));
+        mockMvc.perform(get("/api/documents/archived/types"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].documentType").value("PDF"))
+                .andExpect(jsonPath("$[0].documentCount").value(2));
+    }
+
+    @Test
     void activeOwnerSummaryReturnsOwnerCounts() throws Exception {
         when(documentService.getActiveOwnerSummary()).thenReturn(List.of(new DocumentOwnerSummary("manager@bankingai.local", 2L)));
 

@@ -141,6 +141,16 @@ public class DocumentServiceImpl implements DocumentService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<DocumentTypeSummary> getArchivedTypeSummary() {
+        return documentRepository.findByStatus(DocumentMetadata.Status.ARCHIVED).stream()
+                .collect(Collectors.groupingBy(document -> document.getDocumentType().trim().toUpperCase(Locale.ROOT), TreeMap::new, Collectors.counting()))
+                .entrySet().stream()
+                .map(entry -> new DocumentTypeSummary(entry.getKey(), entry.getValue()))
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<DocumentResponse> getRecentlyUpdatedDocuments(int limit) {
         return documentRepository.findByStatusNotOrderByUpdatedDateDesc(DocumentMetadata.Status.ARCHIVED)
                 .stream()

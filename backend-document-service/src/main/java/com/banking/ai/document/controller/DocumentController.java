@@ -91,6 +91,12 @@ public class DocumentController {
         return ResponseEntity.ok(documentService.getActiveTypeSummary());
     }
 
+    @GetMapping("/archived/types")
+    @Operation(summary = "Get archived document counts by document type")
+    public ResponseEntity<List<DocumentTypeSummary>> getArchivedTypeSummary() {
+        return ResponseEntity.ok(documentService.getArchivedTypeSummary());
+    }
+
     @GetMapping("/recent")
     @Operation(summary = "List recently updated active document metadata")
     public ResponseEntity<List<DocumentResponse>> getRecentlyUpdatedDocuments(
