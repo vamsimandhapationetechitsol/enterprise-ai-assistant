@@ -153,16 +153,13 @@ public class DocumentServiceImpl implements DocumentService {
     @Override
     @Transactional(readOnly = true)
     public List<DocumentTagSummary> getActiveTagSummary() {
-        return documentRepository.findByStatusNot(DocumentMetadata.Status.ARCHIVED)
-                .stream()
-                .flatMap(document -> document.getTags().stream())
-                .map(tag -> tag.trim().toLowerCase(Locale.ROOT))
-                .filter(tag -> !tag.isBlank())
-                .collect(Collectors.groupingBy(tag -> tag, TreeMap::new, Collectors.counting()))
-                .entrySet()
-                .stream()
-                .map(entry -> new DocumentTagSummary(entry.getKey(), entry.getValue()))
-                .toList();
+        return summarizeTags(documentRepository.findByStatusNot(DocumentMetadata.Status.ARCHIVED));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<DocumentTagSummary> getArchivedTagSummary() {
+        return summarizeTags(documentRepository.findByStatus(DocumentMetadata.Status.ARCHIVED));
     }
 
     @Override
@@ -283,5 +280,16 @@ public class DocumentServiceImpl implements DocumentService {
     private DocumentMetadata findEntity(Long id) {
         return documentRepository.findById(id)
                 .orElseThrow(() -> new DocumentNotFoundException("Document not found with id: " + id));
+    }
+
+    private List<DocumentTagSummary> summarizeTags(List<DocumentMetadata> documents) {
+        return documents.stream()
+                .flatMap(document -> document.getTags().stream())
+                .map(tag -> tag.trim().toLowerCase(Locale.ROOT))
+                .filter(tag -> !tag.isBlank())
+                .collect(Collectors.groupingBy(tag -> tag, TreeMap::new, Collectors.counting()))
+                .entrySet().stream()
+                .map(entry -> new DocumentTagSummary(entry.getKey(), entry.getValue()))
+                .toList();
     }
 }

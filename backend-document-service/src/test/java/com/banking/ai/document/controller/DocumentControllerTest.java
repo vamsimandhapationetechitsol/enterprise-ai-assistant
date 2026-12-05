@@ -4,6 +4,7 @@ import com.banking.ai.document.dto.DocumentResponse;
 import com.banking.ai.document.dto.DocumentCategorySummary;
 import com.banking.ai.document.dto.DocumentOwnerSummary;
 import com.banking.ai.document.dto.DocumentTypeSummary;
+import com.banking.ai.document.dto.DocumentTagSummary;
 import com.banking.ai.document.dto.DocumentPageResponse;
 import com.banking.ai.document.dto.DocumentStatusSummary;
 import com.banking.ai.document.dto.DocumentSortField;
@@ -178,6 +179,16 @@ class DocumentControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].documentType").value("PDF"))
                 .andExpect(jsonPath("$[0].documentCount").value(2));
+    }
+
+    @Test
+    void archivedTagSummaryReturnsTagCounts() throws Exception {
+        when(documentService.getArchivedTagSummary()).thenReturn(List.of(new DocumentTagSummary("retention", 2L)));
+
+        mockMvc.perform(get("/api/documents/archived/tags"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].tag").value("retention"))
+                .andExpect(jsonPath("$[0].count").value(2));
     }
 
     @Test

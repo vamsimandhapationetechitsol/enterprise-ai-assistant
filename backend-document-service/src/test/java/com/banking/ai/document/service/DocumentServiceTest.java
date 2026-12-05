@@ -68,6 +68,22 @@ class DocumentServiceTest {
     }
 
     @Test
+    void summarizesArchivedDocumentTagsCaseInsensitively() {
+        DocumentMetadata first = new DocumentMetadata();
+        first.setStatus(DocumentMetadata.Status.ARCHIVED);
+        first.setTags(List.of("Retention", "Risk"));
+        DocumentMetadata second = new DocumentMetadata();
+        second.setStatus(DocumentMetadata.Status.ARCHIVED);
+        second.setTags(List.of(" retention ", ""));
+        when(documentRepository.findByStatus(DocumentMetadata.Status.ARCHIVED)).thenReturn(List.of(first, second));
+        DocumentService service = new DocumentServiceImpl(documentRepository);
+
+        assertThat(service.getArchivedTagSummary())
+                .extracting(summary -> summary.tag() + ":" + summary.count())
+                .containsExactly("retention:2", "risk:1");
+    }
+
+    @Test
     void searchesDocumentsByKeyword() {
         DocumentMetadata document = new DocumentMetadata();
         document.setId(1L);

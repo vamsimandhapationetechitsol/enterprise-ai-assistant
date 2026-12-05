@@ -104,6 +104,12 @@ public class DocumentController {
         return ResponseEntity.ok(documentService.getActiveTagSummary());
     }
 
+    @GetMapping("/archived/tags")
+    @Operation(summary = "Get archived document counts by tag")
+    public ResponseEntity<List<DocumentTagSummary>> getArchivedTagSummary() {
+        return ResponseEntity.ok(documentService.getArchivedTagSummary());
+    }
+
     @GetMapping("/recent")
     @Operation(summary = "List recently updated active document metadata")
     public ResponseEntity<List<DocumentResponse>> getRecentlyUpdatedDocuments(

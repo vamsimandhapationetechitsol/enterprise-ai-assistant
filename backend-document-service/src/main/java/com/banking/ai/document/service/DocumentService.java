@@ -36,6 +36,8 @@ public interface DocumentService {
 
     List<DocumentTagSummary> getActiveTagSummary();
 
+    List<DocumentTagSummary> getArchivedTagSummary();
+
     List<DocumentResponse> getRecentlyUpdatedDocuments(int limit);
 
     List<DocumentResponse> getRecentlyArchivedDocuments(int limit);
