@@ -52,6 +52,22 @@ class DocumentServiceTest {
     }
 
     @Test
+    void summarizesActiveDocumentTagsCaseInsensitively() {
+        DocumentMetadata first = new DocumentMetadata();
+        first.setStatus(DocumentMetadata.Status.INDEXED);
+        first.setTags(List.of("Risk", "Policy"));
+        DocumentMetadata second = new DocumentMetadata();
+        second.setStatus(DocumentMetadata.Status.UPLOADED);
+        second.setTags(List.of("risk", ""));
+        when(documentRepository.findByStatusNot(DocumentMetadata.Status.ARCHIVED)).thenReturn(List.of(first, second));
+        DocumentService service = new DocumentServiceImpl(documentRepository);
+
+        assertThat(service.getActiveTagSummary())
+                .extracting(summary -> summary.tag() + ":" + summary.count())
+                .containsExactly("policy:1", "risk:2");
+    }
+
+    @Test
     void searchesDocumentsByKeyword() {
         DocumentMetadata document = new DocumentMetadata();
         document.setId(1L);
