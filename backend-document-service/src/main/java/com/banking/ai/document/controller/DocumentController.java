@@ -5,6 +5,7 @@ import com.banking.ai.document.dto.DocumentCategorySummary;
 import com.banking.ai.document.dto.DocumentOwnerSummary;
 import com.banking.ai.document.dto.DocumentTypeSummary;
 import com.banking.ai.document.dto.DocumentTagSummary;
+import com.banking.ai.document.dto.DocumentTagLifecycleSummary;
 import com.banking.ai.document.dto.DocumentPageResponse;
 import com.banking.ai.document.dto.DocumentResponse;
 import com.banking.ai.document.dto.DocumentSearchRequest;
@@ -108,6 +109,12 @@ public class DocumentController {
     @Operation(summary = "Get archived document counts by tag")
     public ResponseEntity<List<DocumentTagSummary>> getArchivedTagSummary() {
         return ResponseEntity.ok(documentService.getArchivedTagSummary());
+    }
+
+    @GetMapping("/tags")
+    @Operation(summary = "Get document tag counts by lifecycle")
+    public ResponseEntity<List<DocumentTagLifecycleSummary>> getTagLifecycleSummary() {
+        return ResponseEntity.ok(documentService.getTagLifecycleSummary());
     }
 
     @GetMapping("/recent")

@@ -5,6 +5,7 @@ import com.banking.ai.document.dto.DocumentCategorySummary;
 import com.banking.ai.document.dto.DocumentOwnerSummary;
 import com.banking.ai.document.dto.DocumentTypeSummary;
 import com.banking.ai.document.dto.DocumentTagSummary;
+import com.banking.ai.document.dto.DocumentTagLifecycleSummary;
 import com.banking.ai.document.dto.DocumentPageResponse;
 import com.banking.ai.document.dto.DocumentResponse;
 import com.banking.ai.document.dto.DocumentSearchRequest;
@@ -37,6 +38,8 @@ public interface DocumentService {
     List<DocumentTagSummary> getActiveTagSummary();
 
     List<DocumentTagSummary> getArchivedTagSummary();
+
+    List<DocumentTagLifecycleSummary> getTagLifecycleSummary();
 
     List<DocumentResponse> getRecentlyUpdatedDocuments(int limit);
 

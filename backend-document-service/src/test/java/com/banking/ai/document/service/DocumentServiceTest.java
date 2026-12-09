@@ -84,6 +84,22 @@ class DocumentServiceTest {
     }
 
     @Test
+    void summarizesTagCountsAcrossDocumentLifecycles() {
+        DocumentMetadata active = new DocumentMetadata();
+        active.setStatus(DocumentMetadata.Status.INDEXED);
+        active.setTags(List.of("Risk", "Policy"));
+        DocumentMetadata archived = new DocumentMetadata();
+        archived.setStatus(DocumentMetadata.Status.ARCHIVED);
+        archived.setTags(List.of("risk", "Retention"));
+        when(documentRepository.findAll()).thenReturn(List.of(active, archived));
+        DocumentService service = new DocumentServiceImpl(documentRepository);
+
+        assertThat(service.getTagLifecycleSummary())
+                .extracting(summary -> summary.tag() + ":" + summary.activeCount() + ":" + summary.archivedCount())
+                .containsExactly("policy:1:0", "retention:0:1", "risk:1:1");
+    }
+
+    @Test
     void searchesDocumentsByKeyword() {
         DocumentMetadata document = new DocumentMetadata();
         document.setId(1L);

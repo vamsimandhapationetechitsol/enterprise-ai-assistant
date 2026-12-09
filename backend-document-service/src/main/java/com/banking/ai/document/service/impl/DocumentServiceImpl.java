@@ -5,6 +5,7 @@ import com.banking.ai.document.dto.DocumentCategorySummary;
 import com.banking.ai.document.dto.DocumentOwnerSummary;
 import com.banking.ai.document.dto.DocumentTypeSummary;
 import com.banking.ai.document.dto.DocumentTagSummary;
+import com.banking.ai.document.dto.DocumentTagLifecycleSummary;
 import com.banking.ai.document.dto.DocumentPageResponse;
 import com.banking.ai.document.dto.DocumentResponse;
 import com.banking.ai.document.dto.DocumentSearchRequest;
@@ -160,6 +161,26 @@ public class DocumentServiceImpl implements DocumentService {
     @Transactional(readOnly = true)
     public List<DocumentTagSummary> getArchivedTagSummary() {
         return summarizeTags(documentRepository.findByStatus(DocumentMetadata.Status.ARCHIVED));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<DocumentTagLifecycleSummary> getTagLifecycleSummary() {
+        TreeMap<String, long[]> tagCounts = new TreeMap<>();
+        documentRepository.findAll().forEach(document -> document.getTags().stream()
+                .map(tag -> tag.trim().toLowerCase(Locale.ROOT))
+                .filter(tag -> !tag.isBlank())
+                .forEach(tag -> {
+                    long[] counts = tagCounts.computeIfAbsent(tag, ignored -> new long[2]);
+                    if (document.getStatus() == DocumentMetadata.Status.ARCHIVED) {
+                        counts[1]++;
+                    } else {
+                        counts[0]++;
+                    }
+                }));
+        return tagCounts.entrySet().stream()
+                .map(entry -> new DocumentTagLifecycleSummary(entry.getKey(), entry.getValue()[0], entry.getValue()[1]))
+                .toList();
     }
 
     @Override

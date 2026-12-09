@@ -5,6 +5,7 @@ import com.banking.ai.document.dto.DocumentCategorySummary;
 import com.banking.ai.document.dto.DocumentOwnerSummary;
 import com.banking.ai.document.dto.DocumentTypeSummary;
 import com.banking.ai.document.dto.DocumentTagSummary;
+import com.banking.ai.document.dto.DocumentTagLifecycleSummary;
 import com.banking.ai.document.dto.DocumentPageResponse;
 import com.banking.ai.document.dto.DocumentStatusSummary;
 import com.banking.ai.document.dto.DocumentSortField;
@@ -189,6 +190,17 @@ class DocumentControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].tag").value("retention"))
                 .andExpect(jsonPath("$[0].count").value(2));
+    }
+
+    @Test
+    void tagLifecycleSummaryReturnsActiveAndArchivedCounts() throws Exception {
+        when(documentService.getTagLifecycleSummary()).thenReturn(List.of(new DocumentTagLifecycleSummary("risk", 3L, 1L)));
+
+        mockMvc.perform(get("/api/documents/tags"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].tag").value("risk"))
+                .andExpect(jsonPath("$[0].activeCount").value(3))
+                .andExpect(jsonPath("$[0].archivedCount").value(1));
     }
 
     @Test
