@@ -3,6 +3,7 @@ package com.banking.ai.document.service;
 import com.banking.ai.document.dto.DocumentRequest;
 import com.banking.ai.document.dto.DocumentSearchRequest;
 import com.banking.ai.document.dto.DocumentSortField;
+import com.banking.ai.document.dto.DocumentTagLifecycleSummary;
 import com.banking.ai.document.entity.DocumentMetadata;
 import com.banking.ai.document.repository.DocumentRepository;
 import com.banking.ai.document.service.impl.DocumentServiceImpl;
@@ -12,6 +13,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.time.LocalDateTime;
@@ -81,6 +83,46 @@ class DocumentServiceTest {
         assertThat(service.getArchivedTagSummary())
                 .extracting(summary -> summary.tag() + ":" + summary.count())
                 .containsExactly("retention:2", "risk:1");
+    }
+
+    @Test
+    void countsEachNormalizedTagOncePerActiveDocument() {
+        DocumentMetadata first = new DocumentMetadata();
+        first.setTags(List.of(" Risk ", "RISK", " ", "policy"));
+        DocumentMetadata second = new DocumentMetadata();
+        second.setTags(List.of("risk"));
+        when(documentRepository.findByStatusNot(DocumentMetadata.Status.ARCHIVED))
+                .thenReturn(List.of(first, second));
+
+        assertThat(new DocumentServiceImpl(documentRepository).getActiveTagSummary())
+                .extracting(row -> row.tag() + ":" + row.count())
+                .containsExactly("policy:1", "risk:2");
+    }
+
+    @Test
+    void countsRepeatedArchivedTagsOnceAndIgnoresMissingValues() {
+        DocumentMetadata archived = new DocumentMetadata();
+        archived.setTags(Arrays.asList("Risk", null, "risk", "  "));
+        when(documentRepository.findByStatus(DocumentMetadata.Status.ARCHIVED))
+                .thenReturn(List.of(archived));
+
+        assertThat(new DocumentServiceImpl(documentRepository).getArchivedTagSummary())
+                .extracting(row -> row.tag() + ":" + row.count())
+                .containsExactly("risk:1");
+    }
+
+    @Test
+    void keepsDistinctDocumentCountsSeparateByStatus() {
+        DocumentMetadata active = new DocumentMetadata();
+        active.setStatus(DocumentMetadata.Status.UPLOADED);
+        active.setTags(List.of("Risk", "risk"));
+        DocumentMetadata archived = new DocumentMetadata();
+        archived.setStatus(DocumentMetadata.Status.ARCHIVED);
+        archived.setTags(List.of(" RISK ", "risk"));
+        when(documentRepository.findAll()).thenReturn(List.of(active, archived));
+
+        assertThat(new DocumentServiceImpl(documentRepository).getTagLifecycleSummary())
+                .containsExactly(new DocumentTagLifecycleSummary("risk", 1, 1));
     }
 
     @Test

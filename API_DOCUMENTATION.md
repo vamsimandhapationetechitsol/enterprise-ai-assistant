@@ -58,6 +58,9 @@ This document defines the API contracts and endpoint specifications for BankingA
 | GET | `/active/types` | Get active document counts grouped by document type |
 | GET | `/recent?limit={limit}` | List recently updated active document metadata; default limit is 10 |
 | GET | `/archived/recent?limit={limit}` | List recently archived document metadata; default limit is 10 |
+| GET | `/active/tags` | Count active documents per tag |
+| GET | `/archived/tags` | Count archived documents per tag |
+| GET | `/tags` | Return active and archived document counts together per tag |
 | GET | `/tag/{tag}` | List document metadata matching a tag |
 | GET | `/owner/{ownerEmail}` | List document metadata matching an owner email |
 | GET | `/type/{documentType}` | List document metadata matching a document type |
@@ -68,6 +71,17 @@ This document defines the API contracts and endpoint specifications for BankingA
 | PUT | `/{id}/restore` | Restore an archived document to `INDEXED` status |
 | POST | `/search` | Search documents by content or metadata |
 | GET | `/summary` | Get document counts by lifecycle status |
+
+### Document counts by tag
+
+Each document contributes once per distinct tag. Reports strip surrounding whitespace,
+lowercase tags with `Locale.ROOT`, ignore null and blank values, and sort by tag.
+For example, one indexed document tagged `["Risk", " risk "]` and one archived
+document tagged `["RISK"]` produce this response from `GET /api/documents/tags`:
+
+```json
+[{"tag":"risk","activeCount":1,"archivedCount":1}]
+```
 
 ### Document Upload Format
 

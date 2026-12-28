@@ -22,8 +22,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @Transactional
@@ -167,9 +169,7 @@ public class DocumentServiceImpl implements DocumentService {
     @Transactional(readOnly = true)
     public List<DocumentTagLifecycleSummary> getTagLifecycleSummary() {
         TreeMap<String, long[]> tagCounts = new TreeMap<>();
-        documentRepository.findAll().forEach(document -> document.getTags().stream()
-                .map(tag -> tag.trim().toLowerCase(Locale.ROOT))
-                .filter(tag -> !tag.isBlank())
+        documentRepository.findAll().forEach(document -> distinctTags(document)
                 .forEach(tag -> {
                     long[] counts = tagCounts.computeIfAbsent(tag, ignored -> new long[2]);
                     if (document.getStatus() == DocumentMetadata.Status.ARCHIVED) {
@@ -303,11 +303,17 @@ public class DocumentServiceImpl implements DocumentService {
                 .orElseThrow(() -> new DocumentNotFoundException("Document not found with id: " + id));
     }
 
+    private Stream<String> distinctTags(DocumentMetadata document) {
+        return document.getTags().stream()
+                .filter(Objects::nonNull)
+                .map(tag -> tag.strip().toLowerCase(Locale.ROOT))
+                .filter(tag -> !tag.isBlank())
+                .distinct();
+    }
+
     private List<DocumentTagSummary> summarizeTags(List<DocumentMetadata> documents) {
         return documents.stream()
-                .flatMap(document -> document.getTags().stream())
-                .map(tag -> tag.trim().toLowerCase(Locale.ROOT))
-                .filter(tag -> !tag.isBlank())
+                .flatMap(this::distinctTags)
                 .collect(Collectors.groupingBy(tag -> tag, TreeMap::new, Collectors.counting()))
                 .entrySet().stream()
                 .map(entry -> new DocumentTagSummary(entry.getKey(), entry.getValue()))
