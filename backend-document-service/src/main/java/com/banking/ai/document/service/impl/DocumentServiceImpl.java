@@ -242,12 +242,17 @@ public class DocumentServiceImpl implements DocumentService {
         if (descending) {
             comparator = comparator.reversed();
         }
-        documents = documents.stream().sorted(comparator).toList();
         int totalElements = documents.size();
         int totalPages = (int) Math.ceil((double) totalElements / size);
-        int fromIndex = Math.min(page * size, totalElements);
-        int toIndex = Math.min(fromIndex + size, totalElements);
-        return new DocumentPageResponse(documents.subList(fromIndex, toIndex), page, size, totalElements, totalPages);
+        long offset = (long) page * size;
+        if (offset >= totalElements) {
+            return new DocumentPageResponse(List.of(), page, size, totalElements, totalPages);
+        }
+        documents = documents.stream()
+                .sorted(comparator.thenComparing(DocumentResponse::id))
+                .toList();
+        int end = (int) Math.min(offset + size, totalElements);
+        return new DocumentPageResponse(documents.subList((int) offset, end), page, size, totalElements, totalPages);
     }
 
     @Override

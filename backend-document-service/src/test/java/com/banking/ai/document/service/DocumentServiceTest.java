@@ -385,6 +385,53 @@ class DocumentServiceTest {
     }
 
     @Test
+    void largePageDoesNotWrapBackToTheFirstDocument() {
+        when(documentRepository.findAll()).thenReturn(List.of(pageDocument(1L, "Policy")));
+        DocumentService service = new DocumentServiceImpl(documentRepository);
+
+        var result = service.getDocumentsPage(null, null, 1_073_741_824, 4,
+                DocumentSortField.TITLE, false);
+
+        assertThat(result.documents()).isEmpty();
+        assertThat(result.totalElements()).isEqualTo(1);
+        assertThat(result.totalPages()).isEqualTo(1);
+    }
+
+    @Test
+    void equalTitlesKeepTheirPagesWhenRepositoryOrderChanges() {
+        var first = pageDocument(1L, "Policy");
+        var second = pageDocument(2L, "POLICY");
+        when(documentRepository.findAll()).thenReturn(List.of(second, first), List.of(first, second));
+        DocumentService service = new DocumentServiceImpl(documentRepository);
+
+        var pageZero = service.getDocumentsPage(null, null, 0, 1, DocumentSortField.TITLE, false);
+        var pageOne = service.getDocumentsPage(null, null, 1, 1, DocumentSortField.TITLE, false);
+
+        assertThat(pageZero.documents()).extracting("id").containsExactly(1L);
+        assertThat(pageOne.documents()).extracting("id").containsExactly(2L);
+    }
+
+    @Test
+    void equalUpdateTimesUseAscendingIdsEvenForDescendingDates() {
+        var first = pageDocument(1L, "A");
+        var second = pageDocument(2L, "B");
+        when(documentRepository.findAll()).thenReturn(List.of(second, first));
+        DocumentService service = new DocumentServiceImpl(documentRepository);
+
+        var result = service.getDocumentsPage(null, null, 0, 10, DocumentSortField.UPDATED_DATE, true);
+
+        assertThat(result.documents()).extracting("id").containsExactly(1L, 2L);
+    }
+
+    private DocumentMetadata pageDocument(long id, String title) {
+        DocumentMetadata document = new DocumentMetadata();
+        document.setId(id);
+        document.setTitle(title);
+        document.setUpdatedDate(LocalDateTime.of(2026, 12, 1, 9, 0));
+        return document;
+    }
+
+    @Test
     void returnsARequestedDocumentPage() {
         DocumentMetadata first = new DocumentMetadata();
         first.setId(1L); first.setTitle("First"); first.setDocumentType("PDF"); first.setCategory("policy"); first.setOwnerEmail("manager@bankingai.local");

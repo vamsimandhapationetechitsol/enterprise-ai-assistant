@@ -72,6 +72,19 @@ This document defines the API contracts and endpoint specifications for BankingA
 | POST | `/search` | Search documents by content or metadata |
 | GET | `/summary` | Get document counts by lifecycle status |
 
+### Document pagination
+
+`GET /api/documents/page` uses zero-based pages. The default page size is 20
+and the supported range is 1–100. Equal titles (ignoring case) or equal update
+timestamps use ascending document ID as a tie-breaker in both sort directions.
+
+For example, with two matching documents, `GET /api/documents/page?page=2&size=1`
+returns an empty list and preserves the filtered totals:
+
+```json
+{"documents":[],"page":2,"size":1,"totalElements":2,"totalPages":2}
+```
+
 ### Document counts by tag
 
 Each document contributes once per distinct tag. Reports strip surrounding whitespace,
